@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="bpm">BPM</string>
+    <string name="hrv">VFC</string>
+    <string name="rr">FR</string>
+    <string name="spo2">SpO2</string>
+    <string name="steps">Passos</string>
+    <string name="distance">Distancia</string>
+    <string name="walk">Caminhada</string>
+    <string name="run">Corrida</string>
+    <string name="home">Início</string>
+    <string name="exercises">Exercícios</string>
+    <string name="settings">Definições</string>
+    <string name="title_start_exercise">Começar um exercício</string>
+    <string name="of_step_goal">Objetivo %1$s</string>
+    <string name="this_week">Esta semana</string>
+    <plurals name="weeks_ago" tools:ignore="MissingQuantity">
+        <item quantity="one">%d semana atrás</item>
+        <item quantity="other" >%d semanas atrás</item>
+    </plurals>
+    <string name="next">Próximo</string>
+    <string name="back">Voltar</string>
+    <string name="current_streak">Sequência atual: %1$d</string>
+    <string name="step_goal">Objetivo de passos</string>
+    <string name="reminder_to_move">Lembrete para mover</string>
+    <string name="reminder_to_move_timerange">Intervalo de tempo</string>
+    <string name="reminder_to_move_timeout">Tempo de inatividade</string>
+</resources>

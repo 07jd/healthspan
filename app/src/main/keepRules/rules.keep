@@ -1,0 +1,2 @@
+-dontobfuscate
+-keep class com.pdm.healthspan.data.local.** { *; }
