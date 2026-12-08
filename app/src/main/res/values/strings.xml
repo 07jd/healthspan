@@ -22,7 +22,9 @@
     <string name="reminder_to_move_timerange">Time range to move</string>
     <string name="ok" translatable="false">Ok</string>
     <string name="reminder_to_move_timeout">Timeout to move</string>
-    <string name="health_connect">Health Connect</string>
+    <string name="health_connect" translatable="false">Health Connect</string>
+    <string name="notification_move_title">Break time!</string>
+    <string name="notification_move_text">Stand up and stretch your legs for a minute</string>
     <plurals name="weeks_ago">
         <item quantity="one">%d week ago</item>
         <item quantity="other">%d weeks ago</item>

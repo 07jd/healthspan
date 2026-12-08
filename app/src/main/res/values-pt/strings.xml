@@ -25,4 +25,6 @@
     <string name="reminder_to_move">Lembrete para mover</string>
     <string name="reminder_to_move_timerange">Intervalo de tempo</string>
     <string name="reminder_to_move_timeout">Tempo de inatividade</string>
+    <string name="notification_move_title">Hora de uma pausa!</string>
+    <string name="notification_move_text">Levanta-te e estica as pernas por um minuto</string>
 </resources>

@@ -57,6 +57,9 @@ dependencies {
     // Datastore
     implementation(libs.datastore.preferences)
 
+    // Worker
+    implementation(libs.androidx.work.runtime.ktx)
+
     // Compose stuff
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
