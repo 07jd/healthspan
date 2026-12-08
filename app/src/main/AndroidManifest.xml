@@ -11,6 +11,10 @@
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
 
     <application
@@ -33,7 +37,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.exercises.ExerciseActivity" android:exported="false"/>
+        <activity android:name=".ui.exercises.activity.ExerciseActivity" android:exported="false"/>
 
         <!-- Android <= 13 -->
         <activity

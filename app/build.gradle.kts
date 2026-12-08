@@ -60,6 +60,9 @@ dependencies {
     // Worker
     implementation(libs.androidx.work.runtime.ktx)
 
+    // Location services
+    implementation(libs.play.services.location)
+
     // Compose stuff
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

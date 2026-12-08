@@ -25,6 +25,16 @@
     <string name="health_connect" translatable="false">Health Connect</string>
     <string name="notification_move_title">Break time!</string>
     <string name="notification_move_text">Stand up and stretch your legs for a minute</string>
+    <string name="start">Start</string>
+    <string name="permission_given">Permission given</string>
+    <string name="permission_grant">Grant permission</string>
+    <string name="grant_location_permission">Grant location permission</string>
+    <string name="grant_location_usage">Used for distance metrics</string>
+    <string name="grant_step_permission">Grant step detection</string>
+    <string name="grant_step_usage">Used for counting steps</string>
+    <string name="permissions">Permissions</string>
+    <string name="grant_notification_permission">Grant notification access</string>
+    <string name="grant_notification_usage">Used to inform progress</string>
     <plurals name="weeks_ago">
         <item quantity="one">%d week ago</item>
         <item quantity="other">%d weeks ago</item>

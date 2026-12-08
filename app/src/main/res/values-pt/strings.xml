@@ -27,4 +27,14 @@
     <string name="reminder_to_move_timeout">Tempo de inatividade</string>
     <string name="notification_move_title">Hora de uma pausa!</string>
     <string name="notification_move_text">Levanta-te e estica as pernas por um minuto</string>
+    <string name="start">Começar</string>
+    <string name="permission_given">Permissão fornecida</string>
+    <string name="permission_grant">Fornecer permissão</string>
+    <string name="grant_location_permission">Acesso à localização</string>
+    <string name="grant_location_usage">Usado para métricas de distância</string>
+    <string name="grant_step_permission">Acesso aos passos</string>
+    <string name="grant_step_usage">Usado para contagem de passos</string>
+    <string name="grant_notification_permission">Acesso às notificações</string>
+    <string name="grant_notification_usage">Usado para informar o progresso</string>
+    <string name="permissions">Permissões</string>
 </resources>
