@@ -95,7 +95,8 @@ fun PermissionCard(
                         text = stringResource(
                             if(permissionGranted) R.string.permission_given
                                  else R.string.permission_grant
-                        )
+                        ),
+                        textAlign = TextAlign.Center
                     )
                 }
             }
