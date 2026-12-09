@@ -116,7 +116,8 @@ class ExerciseActivity : ComponentActivity() {
 
                             // Notification
                             PermissionCard(
-                                manifestPermission = Manifest.permission.ACCESS_FINE_LOCATION,
+                                manifestPermission = if(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) ""
+                                                     else Manifest.permission.POST_NOTIFICATIONS,
                                 hasPermission = hasNoticationPermission,
                                 permissionNameRes = R.string.grant_notification_permission,
                                 permissionUsage = R.string.grant_notification_usage,
