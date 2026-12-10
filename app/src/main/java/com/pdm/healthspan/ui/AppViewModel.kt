@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 class AppViewModel(context: Context) : ViewModel() {
     private val database =
-        Room.databaseBuilder<Database>(context.applicationContext, "data")
+        Room.databaseBuilder<Database>(context.applicationContext, Database.DATABASE_FILE)
             .setDriver(AndroidSQLiteDriver())
             .build()
 

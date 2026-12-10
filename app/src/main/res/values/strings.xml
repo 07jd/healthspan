@@ -35,6 +35,13 @@
     <string name="permissions">Permissions</string>
     <string name="grant_notification_permission">Grant notification access</string>
     <string name="grant_notification_usage">Used to inform progress</string>
+    <string name="error">Error</string>
+    <string name="error_missing_notification_permission">Notification permission is needed for this function to work</string>
+    <string name="error_missing_location_or_step_permission">Step detection or precise location permission is needed</string>
+    <string name="error_exercise_on_going">An exercise is already occuring, access it via the notification</string>
+    <string name="end_exercise">End exercise</string>
+    <string name="finish">Finish</string>
+    <string name="exercise_ongoing">%1$s ongoing</string>
     <plurals name="weeks_ago">
         <item quantity="one">%d week ago</item>
         <item quantity="other">%d weeks ago</item>

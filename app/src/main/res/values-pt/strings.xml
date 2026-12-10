@@ -37,4 +37,11 @@
     <string name="grant_notification_permission">Acesso às notificações</string>
     <string name="grant_notification_usage">Usado para informar o progresso</string>
     <string name="permissions">Permissões</string>
+    <string name="error">Erro</string>
+    <string name="error_missing_notification_permission">É necessário permissões às notificações afim de usar esta funcionalidade</string>
+    <string name="error_missing_location_or_step_permission">É necessário permissões à localização ou passos afim de usar esta funcionalidade</string>
+    <string name="error_exercise_on_going">Um exercício já está em progresso</string>
+    <string name="end_exercise">Terminar exercicio</string>
+    <string name="finish">Terminar</string>
+    <string name="exercise_ongoing">%1$s em progresso</string>
 </resources>

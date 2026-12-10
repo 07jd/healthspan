@@ -16,6 +16,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH"/>
 
     <application
         android:allowBackup="true"
@@ -26,6 +29,14 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Healthspan">
+        
+        <service
+            android:name=".workers.SensorTrackingService"
+            android:exported="false"
+            android:stopWithTask="false"
+            android:foregroundServiceType="location|health"
+        />
+        
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -37,7 +48,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.exercises.activity.ExerciseActivity" android:exported="false"/>
+        <activity android:name=".ui.exercises.activity.ExerciseActivity" android:exported="false" android:launchMode="singleTop"/>
 
         <!-- Android <= 13 -->
         <activity

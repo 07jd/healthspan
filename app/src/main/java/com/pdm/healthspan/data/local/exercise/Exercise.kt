@@ -17,7 +17,9 @@ data class Exercise(
     val start: Instant,
     val end: Instant,
     val zone: TimeZone = TimeZone.getDefault(),
-    val type: ExerciseType
+    val type: ExerciseType,
+    val distance: Float,
+    val steps: Int
 )
 
 @Dao
