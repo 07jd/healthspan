@@ -60,4 +60,5 @@
     <string name="reminder_timeout">Tempo entre lembretes</string>
     <string name="start_past">Começo</string>
     <string name="end_past">Fim</string>
+    <string name="go_to">Ir para</string>
 </resources>
