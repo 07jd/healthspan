@@ -41,7 +41,10 @@ class HomeViewModel(
     )
 
     init {
-        refreshData(updateRefresh = false)
+        viewModelScope.launch {
+            refreshData(updateRefresh = false)
+            biometricRepository.syncExercises()
+        }
     }
 
     // Returns oldest date of the associated weekly step data
@@ -57,6 +60,7 @@ class HomeViewModel(
             val weeklySteps = biometricRepository.getWeeklySteps(reference)
             val dailySteps = biometricRepository.getDailySteps()
 
+            biometricRepository.syncExercises()
             _state.update {
                 it.copy(
                     refreshing = false,
