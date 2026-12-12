@@ -33,6 +33,7 @@ import com.pdm.healthspan.data.local.exercise.ExerciseType
 import com.pdm.healthspan.data.local.exercise.toStringRes
 import com.pdm.healthspan.data.repository.BiometricRepository
 import com.pdm.healthspan.data.repository.HealthConnectRepository
+import com.pdm.healthspan.data.repository.PositionData
 import com.pdm.healthspan.data.repository.TrackingData
 import com.pdm.healthspan.data.repository.TrackingRepository
 import com.pdm.healthspan.ui.exercises.activity.ExerciseActivity
@@ -49,6 +50,8 @@ class SensorTrackingService : Service(), SensorEventListener {
     private lateinit var biometricRepository: BiometricRepository
 
     private var hasLocationPermission: Boolean = false
+    private var hasStepPermission: Boolean = false
+
     private var lastLocation: Location? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var exerciseType: ExerciseType = ExerciseType.entries.first()
@@ -100,6 +103,11 @@ class SensorTrackingService : Service(), SensorEventListener {
     private fun startTracking() {
         startLocationUpdatesIfPermitted()
 
+        hasStepPermission = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACTIVITY_RECOGNITION
+        ) == PackageManager.PERMISSION_GRANTED
+
         val hasStepDetectionPermission = ContextCompat.checkSelfPermission(
             this, Manifest.permission.ACTIVITY_RECOGNITION
         ) == PackageManager.PERMISSION_GRANTED
@@ -124,7 +132,9 @@ class SensorTrackingService : Service(), SensorEventListener {
             TrackingData(
                 start = Clock.System.now(),
                 tracking = true,
-                type = exerciseType
+                type = exerciseType,
+                usedStepSensor = hasStepPermission,
+                usedLocationSensor = hasLocationPermission
             )
         }
 
@@ -139,7 +149,7 @@ class SensorTrackingService : Service(), SensorEventListener {
         // Register sensor listener
         sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR).let { sensor ->
             if(sensor == null) {
-                // no step sensor
+                TrackingRepository.update { it.copy(usedStepSensor = false) }
             } else {
                 sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
             }
@@ -168,9 +178,7 @@ class SensorTrackingService : Service(), SensorEventListener {
 
     override fun onBind(intent: Intent?): IBinder? { return null }
 
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-        println("acc changed")
-    }
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { }
 
     override fun onSensorChanged(event: SensorEvent?) {
         // Only sensor to listen is the step sensor
@@ -178,8 +186,7 @@ class SensorTrackingService : Service(), SensorEventListener {
 
         TrackingRepository.update {
             it.copy(
-                steps = it.steps + 1,
-                distance = it.distance + if (hasLocationPermission) 0f else STEP_DISTANCE_IN_METERS
+                steps = (it.steps ?: 0) + 1
             )
         }
     }
@@ -203,24 +210,50 @@ class SensorTrackingService : Service(), SensorEventListener {
         fusedLocation.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
     }
 
-    // TODO: improve location filtering
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(data: LocationResult) {
             for (location in data.locations) {
-                if (location.accuracy > 25f) continue // inaccurate
+                if (location.accuracy > 15f) continue // inaccurate
 
-                lastLocation?.let { prev ->
-                    val distance = prev.distanceTo(location)
-
-                    // Filter distance so huge jumps are ignored
-                    if (distance in LOCATION_MIN_UPDATE_DISTANCE..maxOf(100f, LOCATION_MIN_UPDATE_DISTANCE)) {
-                        TrackingRepository.update {
-                            it.copy(distance = it.distance + distance)
-                        }
-                    }
+                val prev = lastLocation
+                if(prev == null) {
+                    lastLocation = location
+                    continue
                 }
 
-                lastLocation = location
+                val distance = prev.distanceTo(location)
+                val dt = (location.elapsedRealtimeNanos - prev.elapsedRealtimeNanos) / 1e9f // ns em s
+                if (dt <= 0) continue
+
+                val speed = if(location.hasSpeed()) location.speed
+                            else distance/dt
+                val filter = maxOf(LOCATION_MIN_UPDATE_DISTANCE, location.accuracy, prev.accuracy)
+
+                when {
+                    speed < .5f -> lastLocation = location       // parado
+                    distance < filter -> {}                      // noise
+                    distance > 100f   -> lastLocation = location // pulo enorme
+                    else -> {
+                        val elevation = if(location.hasAltitude()) location.altitude else null
+                        TrackingRepository.update {
+                            it.copy(
+                                initialElevation = it.initialElevation ?: elevation?.toFloat(),
+                                elevation = it.elevation ?: elevation?.toFloat(),
+                                distance = (it.distance ?: 0f) + distance,
+                                positions = it.positions + PositionData(
+                                    time = location.time,
+                                    lat = location.latitude,
+                                    lon = location.longitude,
+                                    altitude = elevation,
+                                    accuracy = location.accuracy,
+                                    speed = speed
+                                )
+                            )
+                        }
+
+                        lastLocation = location
+                    }
+                }
             }
         }
     }
@@ -277,8 +310,5 @@ class SensorTrackingService : Service(), SensorEventListener {
         // Notification stuff
         const val CHANNEL_ID = "tracking_channel"
         const val NOTIFICATION_ID = 1
-
-        // Step to distance conversion
-        const val STEP_DISTANCE_IN_METERS = .75f
     }
 }
