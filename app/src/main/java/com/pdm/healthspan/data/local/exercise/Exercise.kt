@@ -7,6 +7,7 @@ import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Update
+import com.pdm.healthspan.data.repository.PositionData
 import java.util.TimeZone
 import kotlin.time.Instant
 
@@ -18,10 +19,12 @@ data class Exercise(
     val end: Instant,
     val zone: TimeZone = TimeZone.getDefault(),
     val type: ExerciseType,
-    val distance: Float,
-    val steps: Int,
-    val uuid: String? = null, // uuid on health connect, null means not synced
-    val associatedData: List<String> = emptyList()
+    val uuid: String? = null, // uuid on health connect, null means not synced,
+    val associatedDataUUID: List<String> = emptyList(),
+
+    // Tracking data
+    val steps: Int? = null,
+    val positions: List<PositionData>? = null
 )
 
 @Dao

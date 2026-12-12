@@ -2,6 +2,7 @@ package com.pdm.healthspan.data.local
 
 import android.util.Base64
 import androidx.room.TypeConverter
+import com.pdm.healthspan.data.repository.PositionData
 import java.util.TimeZone
 import kotlin.time.Instant
 
@@ -41,5 +42,40 @@ class DatabaseTypeConverters {
         return value.split(";").map {
             String(Base64.decode(it.toByteArray(), Base64.NO_WRAP), Charsets.UTF_8)
         }
+    }
+
+    @TypeConverter
+    fun fromPositionDataList(value: List<PositionData>?): String? {
+        if (value == null) return null
+        if (value.isEmpty()) return ""
+
+        return value
+            .map {
+                "${it.time},${it.lat},${it.lon},${it.altitude},${it.accuracy},${it.speed}"
+            }
+            .joinToString(";") {
+                Base64.encodeToString(it.toByteArray(), Base64.NO_WRAP)
+            }
+    }
+
+    @TypeConverter
+    fun toPositionDataList(value: String?): List<PositionData>? {
+        if (value == null) return null
+        if (value.isEmpty()) return emptyList()
+
+        return value
+            .split(";")
+            .map {
+                val decoded = String(Base64.decode(it.toByteArray(), Base64.NO_WRAP), Charsets.UTF_8).split(",")
+
+                PositionData(
+                    time = decoded[0].toLong(),
+                    lat = decoded[1].toDouble(),
+                    lon = decoded[2].toDouble(),
+                    altitude = decoded[3].toDoubleOrNull(),
+                    accuracy = decoded[4].toFloat(),
+                    speed = decoded[5].toFloatOrNull()
+                )
+            }
     }
 }

@@ -8,7 +8,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
 
@@ -135,23 +134,67 @@ class BiometricRepository(
         return streak
     }
 
-    // Register steps in the DB
-    suspend fun registerAppSteps(steps: Float, start: Instant, end: Instant) {
-        withContext(Dispatchers.IO) {
-            stepsDao.insert(
-                Steps(
-                    id = 0,
-                    start = start,
-                    end = end,
-                    source = Source.APP,
-                    value = steps
-                )
+    suspend fun syncExercises() {
+        val db = withContext(Dispatchers.IO) {
+            exerciseDao.getNotSynced()
+        }
+        val toInsert = db.filter { it.uuid == null }
+
+        toInsert.forEach { data ->
+            val time      = healthConnectRepository.transformTimeData(data)
+            val exercise  = healthConnectRepository.createExerciseRecord(time, data)
+            val distance  = healthConnectRepository.createDistanceRecord(time, data)
+            val steps     = healthConnectRepository.createStepRecord(time, data)
+            val elevation = healthConnectRepository.createElevationRecord(time, data)
+
+            val [uuid, dataUUID] = healthConnectRepository.insertExercise(
+                exercise = exercise,
+                distance = distance,
+                steps = steps,
+                elevation = elevation
+            ) ?: (null to null)
+
+            val updatedData = data.copy(
+                uuid = uuid,
+                associatedDataUUID = dataUUID ?: emptyList()
             )
+
+            withContext(Dispatchers.IO) {
+                exerciseDao.update(updatedData)
+            }
         }
     }
 
-    // Workers call this when a exercise is finished
-    suspend fun processExercise(data: TrackingData) {
-        // TODO
+    // Workers call this when an exercise is finished
+    suspend fun processExercise(iData: TrackingData) {
+        // If all data is blank ignore
+        if (iData.distance         == null  &&
+            iData.steps            == null  &&
+            iData.initialElevation == null
+        ) return
+
+        var data      = healthConnectRepository.dataToExercise(iData)
+        val time      = healthConnectRepository.transformTimeData(iData)
+        val exercise  = healthConnectRepository.createExerciseRecord(time, data)
+        val distance  = healthConnectRepository.createDistanceRecord(time, data)
+        val steps     = healthConnectRepository.createStepRecord(time, data)
+        val elevation = healthConnectRepository.createElevationRecord(time, data)
+
+        val [uuid, dataUUID] = healthConnectRepository.insertExercise(
+            exercise = exercise,
+            distance = distance,
+            steps = steps,
+            elevation = elevation
+        ) ?: (null to null)
+
+
+        data = data.copy(
+            uuid = uuid,
+            associatedDataUUID = dataUUID ?: emptyList()
+        )
+
+        withContext(Dispatchers.IO) {
+            exerciseDao.insert(data)
+        }
     }
 }
