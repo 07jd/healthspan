@@ -29,10 +29,10 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.pdm.healthspan.R
 import com.pdm.healthspan.data.local.Database
-import com.pdm.healthspan.data.local.exercise.Exercise
-import com.pdm.healthspan.data.local.exercise.ExerciseDao
 import com.pdm.healthspan.data.local.exercise.ExerciseType
 import com.pdm.healthspan.data.local.exercise.toStringRes
+import com.pdm.healthspan.data.repository.BiometricRepository
+import com.pdm.healthspan.data.repository.HealthConnectRepository
 import com.pdm.healthspan.data.repository.TrackingData
 import com.pdm.healthspan.data.repository.TrackingRepository
 import com.pdm.healthspan.ui.exercises.activity.ExerciseActivity
@@ -41,13 +41,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import java.util.TimeZone
 import kotlin.time.Clock
 
 class SensorTrackingService : Service(), SensorEventListener {
     private lateinit var sensorManager: SensorManager
     private lateinit var fusedLocation: FusedLocationProviderClient
-    private lateinit var exerciseDao: ExerciseDao
+    private lateinit var biometricRepository: BiometricRepository
 
     private var hasLocationPermission: Boolean = false
     private var lastLocation: Location? = null
@@ -60,7 +59,13 @@ class SensorTrackingService : Service(), SensorEventListener {
         super.onCreate()
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         fusedLocation = LocationServices.getFusedLocationProviderClient(this)
-        exerciseDao = Database.get(this).exerciseDao
+
+        val db = Database.get(this)
+        biometricRepository = BiometricRepository(
+            healthConnectRepository = HealthConnectRepository(this),
+            exerciseDao = db.exerciseDao,
+            stepsDao = db.stepsDao
+        )
     }
 
     // Stop listening to sensors before quiting
@@ -77,6 +82,9 @@ class SensorTrackingService : Service(), SensorEventListener {
         //      _NOT_STICKY = doesn't recreate
         if (intent?.action == STOP_SERVICE_ACTION) {
             stopTracking()
+            return START_NOT_STICKY
+        } else if (intent?.action == CANCEL_SERVICE_ACTION) {
+            stopTracking(processData = false)
             return START_NOT_STICKY
         }
 
@@ -131,34 +139,27 @@ class SensorTrackingService : Service(), SensorEventListener {
         // Register sensor listener
         sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR).let { sensor ->
             if(sensor == null) {
-                println("No step sensor!")
+                // no step sensor
             } else {
                 sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
             }
         }
     }
 
-    private fun stopTracking() {
+    private fun stopTracking(processData: Boolean = true) {
         sensorManager.unregisterListener(this)
         fusedLocation.removeLocationUpdates(locationCallback)
 
         val data = TrackingRepository.uiState.value.copy(tracking = false, end = Clock.System.now())
         TrackingRepository.update { data }
 
-        serviceScope.launch {
-            exerciseDao.insert(
-                Exercise(
-                    id = 0,
-                    start = data.start,
-                    end = data.end!!,
-                    zone = TimeZone.getTimeZone(data.zone),
-                    type = data.type,
-                    steps = data.steps,
-                    distance = data.distance
-                )
-            )
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+        // Send data to be processed
+        if (processData) {
+            serviceScope.launch {
+                biometricRepository.processExercise(data)
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
         }
 
         wakeLock?.let { if (it.isHeld) it.release() }
@@ -270,6 +271,7 @@ class SensorTrackingService : Service(), SensorEventListener {
 
         // Service stuff
         const val STOP_SERVICE_ACTION = "STOP_SERVICE_ACTION"
+        const val CANCEL_SERVICE_ACTION = "CANCEL_SERVICE_ACTION"
 
 
         // Notification stuff
@@ -279,6 +281,4 @@ class SensorTrackingService : Service(), SensorEventListener {
         // Step to distance conversion
         const val STEP_DISTANCE_IN_METERS = .75f
     }
-
-
 }

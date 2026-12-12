@@ -39,6 +39,7 @@ class AppViewModel(context: Context) : ViewModel() {
     val healthConnect = HealthConnectRepository(context)
     val biometricRepository = BiometricRepository(
         healthConnectRepository = healthConnect,
+        exerciseDao = database.exerciseDao,
         stepsDao = database.stepsDao
     )
 

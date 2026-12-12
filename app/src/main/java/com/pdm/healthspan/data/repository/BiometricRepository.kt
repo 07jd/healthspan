@@ -1,5 +1,6 @@
 package com.pdm.healthspan.data.repository
 
+import com.pdm.healthspan.data.local.exercise.ExerciseDao
 import com.pdm.healthspan.data.local.steps.Source
 import com.pdm.healthspan.data.local.steps.Steps
 import com.pdm.healthspan.data.local.steps.StepsDao
@@ -13,6 +14,7 @@ import kotlin.time.toKotlinInstant
 
 class BiometricRepository(
     private val healthConnectRepository: HealthConnectRepository,
+    private val exerciseDao: ExerciseDao,
     private val stepsDao: StepsDao
 ) {
     // Cache results 2 days or older that come from health connect
@@ -146,5 +148,10 @@ class BiometricRepository(
                 )
             )
         }
+    }
+
+    // Workers call this when a exercise is finished
+    suspend fun processExercise(data: TrackingData) {
+        // TODO
     }
 }
