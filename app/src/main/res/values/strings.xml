@@ -55,6 +55,11 @@
     <string name="discard">Discard</string>
     <string name="end">End</string>
     <string name="elevation">Elevation</string>
+    <string name="reminders">Reminders</string>
+    <string name="range">Range: %1$d..%2$d</string>
+    <string name="reminder_timeout">Reminder timeout</string>
+    <string name="start_past">Start</string>
+    <string name="end_past">End</string>
     <plurals name="weeks_ago">
         <item quantity="one">%d week ago</item>
         <item quantity="other">%d weeks ago</item>

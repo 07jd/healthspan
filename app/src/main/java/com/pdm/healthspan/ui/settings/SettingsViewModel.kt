@@ -17,6 +17,7 @@ class SettingsViewModel(
                 SettingsEvent.SetReminderToMoveTimeToDefault -> preferencesManager.setReminderToMoveMinutes(defaultReminderToMoveMinutes)
                 is SettingsEvent.SetStepGoal -> preferencesManager.setDailyStepObjective(event.value)
                 SettingsEvent.SetReminderToMoveTimeToDisabled -> preferencesManager.setReminderToMoveMinutes(null)
+                is SettingsEvent.SetTimeRange -> preferencesManager.setReminderToMoveTimeRange(event.value)
             }
         }
     }

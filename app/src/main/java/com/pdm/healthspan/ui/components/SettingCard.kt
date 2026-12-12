@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -20,8 +22,9 @@ import androidx.compose.ui.unit.sp
 fun SettingCard(
     text: String,
     rightSideContent: (@Composable () -> Unit)? = null,
+    iconRes: Int? = null,
     onClick: (() -> Unit)? = null,
-    height: Dp = 95.dp
+    height: Dp = 80.dp
 ) {
     val modifier = Modifier
         .fillMaxWidth()
@@ -35,12 +38,25 @@ fun SettingCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = text,
-                textAlign = TextAlign.Center,
-                fontSize = 24.sp,
-                softWrap = true
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.Start),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (iconRes != null) {
+                    Icon(
+                        modifier = Modifier.padding(12.dp),
+                        painter = painterResource(iconRes),
+                        contentDescription = null
+                    )
+                }
+
+                Text(
+                    text = text,
+                    textAlign = TextAlign.Center,
+                    fontSize = 24.sp,
+                    softWrap = true
+                )
+            }
 
             rightSideContent?.invoke()
         }
