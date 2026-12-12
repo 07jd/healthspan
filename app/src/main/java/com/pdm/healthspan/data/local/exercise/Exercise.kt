@@ -19,7 +19,9 @@ data class Exercise(
     val zone: TimeZone = TimeZone.getDefault(),
     val type: ExerciseType,
     val distance: Float,
-    val steps: Int
+    val steps: Int,
+    val uuid: String? = null, // uuid on health connect, null means not synced
+    val associatedData: List<String> = emptyList()
 )
 
 @Dao
@@ -49,4 +51,11 @@ interface ExerciseDao {
         ORDER BY start DESC
     """)
     suspend fun getAllByRange(start: Instant, end: Instant): List<Exercise>
+
+    @Query("""
+        SELECT * FROM exercises
+        WHERE uuid IS NOT NULL
+        ORDER BY start DESC
+    """)
+    suspend fun getNotSynced(): List<Exercise>
 }

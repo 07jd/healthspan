@@ -41,7 +41,14 @@
     <string name="error_missing_notification_permission">É necessário permissões às notificações afim de usar esta funcionalidade</string>
     <string name="error_missing_location_or_step_permission">É necessário permissões à localização ou passos afim de usar esta funcionalidade</string>
     <string name="error_exercise_on_going">Um exercício já está em progresso</string>
-    <string name="end_exercise">Terminar exercicio</string>
+    <string name="end_exercise">Terminar exercício</string>
     <string name="finish">Terminar</string>
     <string name="exercise_ongoing">%1$s em progresso</string>
+    <string name="no_permissions_needed">Nenhuma permissão necessária</string>
+    <string name="change_permission_on_settings">Mude a permissão nas definições</string>
+    <string name="missing_permission">Permissões em falta</string>
+    <string name="notifications">Notificações</string>
+    <string name="localization">Localização</string>
+    <string name="missing_permissions">É necessário no mínimo umas destas permissões:</string>
+    <string name="discard_exercise">Descartar exercício</string>
 </resources>

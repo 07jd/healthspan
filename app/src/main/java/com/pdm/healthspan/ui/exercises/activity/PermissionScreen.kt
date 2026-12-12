@@ -1,6 +1,8 @@
 package com.pdm.healthspan.ui.exercises.activity
 
 import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,24 +16,45 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.pdm.healthspan.R
+import com.pdm.healthspan.data.local.exercise.ExerciseType
+import com.pdm.healthspan.data.local.exercise.toPermissionStringRes
+import com.pdm.healthspan.data.local.exercise.toPermissionUsageStringRes
 import com.pdm.healthspan.ui.components.PermissionCard
+
+fun hasPermission(ctx: Context, permission: String): Boolean =
+    ContextCompat.checkSelfPermission(
+        ctx, permission
+    ) == PackageManager.PERMISSION_GRANTED
 
 @Composable
 fun PermissionScreen(
-    hasNotificationPermission: Boolean,
-    hasLocationPermission: Boolean,
-    hasStepPermission: Boolean,
-    onNotificationPermissionChange: (Boolean) -> Unit,
-    onLocationPermissionChange: (Boolean) -> Unit,
-    onStepPermissionChange: (Boolean) -> Unit,
+    type: ExerciseType,
     onStart: () -> Unit
 ) {
+    val context = LocalContext.current
+    var permissions by remember {
+        mutableStateOf(
+            buildMap {
+                if(Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) put(Manifest.permission.POST_NOTIFICATIONS, hasPermission(context, Manifest.permission.POST_NOTIFICATIONS))
+                type.permissions.forEach { put(it, hasPermission(context, it)) }
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -63,33 +86,44 @@ fun PermissionScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Notification
-            PermissionCard(
-                manifestPermission = if(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) ""
-                else Manifest.permission.POST_NOTIFICATIONS,
-                hasPermission = hasNotificationPermission,
-                permissionNameRes = R.string.grant_notification_permission,
-                permissionUsage = R.string.grant_notification_usage,
-                onActivityResult = { onNotificationPermissionChange(it) }
-            )
+            // Notification (always needed)
+            //      PS: Older versions of android don't need to ask permission
+            if (Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
+                val notf = Manifest.permission.POST_NOTIFICATIONS
+                PermissionCard(
+                    manifestPermission = notf,
+                    hasPermission = permissions[notf] ?: false,
+                    permissionNameRes = notf.toPermissionStringRes(),
+                    permissionUsage = notf.toPermissionUsageStringRes(),
+                    onActivityResult = { permissions = permissions + (notf to it) }
+                )
+            }
 
-            // Location
-            PermissionCard(
-                manifestPermission = Manifest.permission.ACCESS_FINE_LOCATION,
-                hasPermission = hasLocationPermission,
-                permissionNameRes = R.string.grant_location_permission,
-                permissionUsage = R.string.grant_location_usage,
-                onActivityResult = { onLocationPermissionChange(it) }
-            )
+            // List permissions needed by functionality
+            type.permissions.forEach {
+                PermissionCard(
+                    manifestPermission = it,
+                    hasPermission = permissions[it] ?: false,
+                    permissionNameRes = it.toPermissionStringRes(),
+                    permissionUsage = it.toPermissionUsageStringRes(),
+                    onActivityResult = { newState -> permissions = permissions + (it to newState) }
+                )
+            }
 
-            // Steps
-            PermissionCard(
-                manifestPermission = Manifest.permission.ACTIVITY_RECOGNITION,
-                hasPermission = hasStepPermission,
-                permissionNameRes = R.string.grant_step_permission,
-                permissionUsage = R.string.grant_step_usage,
-                onActivityResult = { onStepPermissionChange(it) }
-            )
+            // No permissions needed
+            if (type.permissions.isEmpty() && Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.no_permissions_needed),
+                        textAlign = TextAlign.Center,
+                        fontSize = 42.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         }
 
         Box(

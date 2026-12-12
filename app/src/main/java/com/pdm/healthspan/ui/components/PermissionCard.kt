@@ -1,5 +1,7 @@
 package com.pdm.healthspan.ui.components
 
+import android.app.Activity
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -19,12 +21,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
 import com.pdm.healthspan.R
 
 @Composable
@@ -37,9 +41,17 @@ fun PermissionCard(
     height: Dp = 80.dp,
     horizontalPadding: Dp = 0.dp
 ) {
+    val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> onActivityResult(granted) }
+    ) { granted ->
+        val popupBlocked = !ActivityCompat.shouldShowRequestPermissionRationale(context as Activity, manifestPermission)
+        if (popupBlocked && !granted) {
+            Toast.makeText(context, R.string.change_permission_on_settings, Toast.LENGTH_SHORT).show()
+        }
+
+        onActivityResult(granted)
+    }
 
     Card(
         modifier = Modifier

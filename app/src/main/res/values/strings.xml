@@ -42,6 +42,16 @@
     <string name="end_exercise">End exercise</string>
     <string name="finish">Finish</string>
     <string name="exercise_ongoing">%1$s ongoing</string>
+    <string name="hiking">Hiking</string>
+    <string name="skating">Skating</string>
+    <string name="biking">Biking</string>
+    <string name="no_permissions_needed">No permissions needed</string>
+    <string name="change_permission_on_settings">Change permission on settings</string>
+    <string name="missing_permission">Missing permissions</string>
+    <string name="notifications">Notifications</string>
+    <string name="localization">Localization</string>
+    <string name="missing_permissions">At least one of these permissions is needed:</string>
+    <string name="discard_exercise">Discard exercise</string>
     <plurals name="weeks_ago">
         <item quantity="one">%d week ago</item>
         <item quantity="other">%d weeks ago</item>
