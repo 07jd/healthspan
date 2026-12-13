@@ -235,7 +235,7 @@ fun TrackingScreen(
 
                 MetricCard(
                     modifier = Modifier.weight(.5f),
-                    label = R.string.distance,
+                    label = R.string.elevation_diff,
                     value = elevationDif
                 )
             }

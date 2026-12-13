@@ -69,6 +69,7 @@
     <string name="setup_health_connect_missing_perms">▪ Permissions are missing, features may not work</string>
     <string name="setup_steps_goal">Set-up your own daily step goal</string>
     <string name="setup_final">The initial configuration is done! You can later change the options on the settings tab of the app</string>
+    <string name="elevation_diff">Elevation Difference</string>
     <plurals name="weeks_ago">
         <item quantity="one">%d week ago</item>
         <item quantity="other">%d weeks ago</item>
