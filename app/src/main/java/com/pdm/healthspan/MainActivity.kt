@@ -13,6 +13,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pdm.healthspan.ui.AppScreen
 import com.pdm.healthspan.ui.AppViewModel
+import com.pdm.healthspan.ui.setup.SetupScreen
+import com.pdm.healthspan.ui.setup.SetupViewModel
 import com.pdm.healthspan.ui.theme.HealthspanTheme
 
 class MainActivity : ComponentActivity() {
@@ -27,6 +29,15 @@ class MainActivity : ComponentActivity() {
 
                 when {
                     preferences == null -> Box(modifier = Modifier.fillMaxSize())
+                    preferences != null && !preferences!!.setupDone -> {
+                        val setupViewModel = viewModel {
+                            SetupViewModel(
+                                mainViewModel.preferencesManager
+                            )
+                        }
+
+                        SetupScreen(setupViewModel::onEvent, mainViewModel.healthConnect.desiredPermissions, preferences!!)
+                    }
                     else -> AppScreen(mainViewModel, preferences!!)
                 }
             }

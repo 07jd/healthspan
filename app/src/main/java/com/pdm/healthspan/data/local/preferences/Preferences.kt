@@ -10,6 +10,8 @@ data class Preferences(
     // Time range that we can notify user
     // Offset is stored in a pair of long representing the minutes since 0:00
     val reminderToMoveTimeRange: Pair<Int, Int> = default.reminderToMoveTimeRange,
+
+    val setupDone: Boolean = false
 ) {
     companion object {
         val default = Preferences(

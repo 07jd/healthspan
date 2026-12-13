@@ -26,12 +26,14 @@ class AppViewModel(context: Context) : ViewModel() {
     val preferences = combine(
         preferencesManager.dailyStepObjective,
         preferencesManager.reminderToMoveMinutes,
-        preferencesManager.reminderToMoveTimeRange
-    ) { dailyStepObjective, reminderToMoveMinutes, reminderToMoveTimeRange ->
+        preferencesManager.reminderToMoveTimeRange,
+        preferencesManager.setupDone
+    ) { dailyStepObjective, reminderToMoveMinutes, reminderToMoveTimeRange, setup ->
         Preferences(
             dailyStepObjective = dailyStepObjective,
             reminderToMoveMinutes = reminderToMoveMinutes,
             reminderToMoveTimeRange = reminderToMoveTimeRange,
+            setupDone = setup
         )
     }
 

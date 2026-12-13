@@ -32,6 +32,16 @@ class PreferencesManager(
         } ?: Preferences.default.reminderToMoveTimeRange
     }
 
+    val setupDone: Flow<Boolean> = context.appDataStore.data.map { preferences ->
+        preferences[PreferencesKeys.setupDone] ?: false
+    }
+
+    suspend fun setSetup(state: Boolean) {
+        context.appDataStore.edit { preferences ->
+            preferences[PreferencesKeys.setupDone] = state
+        }
+    }
+
     suspend fun setReminderToMoveMinutes(state: Int?) {
         context.appDataStore.edit { preferences ->
             preferences[PreferencesKeys.reminderToMoveMinutes] = state ?: -1

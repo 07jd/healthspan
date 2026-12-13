@@ -61,4 +61,12 @@
     <string name="start_past">Começo</string>
     <string name="end_past">Fim</string>
     <string name="go_to">Ir para</string>
+    <string name="setup_title">Cofiguração \nInicial</string>
+    <string name="setup_initial">Bem-vindo ao Healthspan, esta app tem como objetivo tornar a tua vida do dia a dia um pouco mais fisícamente ativa</string>
+    <string name="setup_permissions">Para o funcionamento completo da app são necessário as seguintes permissões</string>
+    <string name="setup_health_connect">Para uma melhor experiencia por favor, permita a sincronização de data via Health Connect</string>
+    <string name="setup_download_health_connect">▪ Uma transferência é necessária para esta funcionalidade</string>
+    <string name="setup_health_connect_missing_perms">▪ Há permissões em falta, certas funcionalidades não iráo funcionar</string>
+    <string name="setup_steps_goal">Define o teu próprio objetivo de passos diario</string>
+    <string name="setup_final">A configuração inícial está concluída! Podes mais tarde alterar estas oções na aba das definções da aplicação</string>
 </resources>

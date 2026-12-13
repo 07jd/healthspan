@@ -3,6 +3,7 @@ package com.pdm.healthspan.data.repository
 import android.content.Context
 import android.location.Location
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ElevationGainedRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -32,6 +33,20 @@ class HealthConnectRepository(
     private val context: Context
 ) {
     private var client: HealthConnectClient? = null
+
+    val desiredPermissions = buildSet {
+        // Read
+        add(HealthPermission.getReadPermission(StepsRecord::class))
+        add(HealthPermission.getReadPermission(DistanceRecord::class))
+        add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+        add(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND)
+
+        // Write
+        add(HealthPermission.getWritePermission(ExerciseSessionRecord::class))
+        add(HealthPermission.getWritePermission(StepsRecord::class))
+        add(HealthPermission.getWritePermission(DistanceRecord::class))
+        add(HealthPermission.getWritePermission(ElevationGainedRecord::class))
+    }
 
     init {
         client = try {
