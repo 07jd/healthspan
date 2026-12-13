@@ -165,6 +165,13 @@ class BiometricRepository(
         }
     }
 
+    suspend fun wipeCache() {
+        withContext(Dispatchers.IO) {
+            val data = stepsDao.getAllBySource(source = Source.HEALTH_CONNECT)
+            stepsDao.delete(data)
+        }
+    }
+
     // Workers call this when an exercise is finished
     suspend fun processExercise(iData: TrackingData) {
         // If all data is blank ignore

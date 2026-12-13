@@ -21,6 +21,9 @@ interface StepsDao {
     @Delete
     suspend fun delete(data: Steps)
 
+    @Delete
+    suspend fun delete(data: List<Steps>)
+
     @Query("SELECT * FROM steps ORDER BY start DESC")
     suspend fun getAll(): List<Steps>
 

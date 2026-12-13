@@ -3,6 +3,7 @@ package com.pdm.healthspan.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pdm.healthspan.data.repository.BiometricRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.seconds
 
@@ -55,6 +57,7 @@ class HomeViewModel(
     private fun refreshData(updateRefresh: Boolean = true) {
         viewModelScope.launch {
             if (updateRefresh) _state.update { it.copy(refreshing = true) }
+            if (updateRefresh) biometricRepository.wipeCache()
 
             val reference = getOldestDate()
             val weeklySteps = biometricRepository.getWeeklySteps(reference)
